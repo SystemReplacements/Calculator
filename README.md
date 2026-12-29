@@ -1,6 +1,6 @@
 # Calculator
 
-A simple calculator with history. Part of [System Replacements](https://github.com/systemreplacements/SystemReplacements).
+A simple calculator with history. Part of [System Replacements](https://github.com/SystemReplacements/SystemReplacements).
 
 ## Build
 
