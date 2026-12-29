@@ -1,0 +1,27 @@
+# Draft build recipe for F-Droid (copy to fdroiddata as metadata/org.sysreplace.calculator.yml when submitting).
+Categories:
+  - Science & Education
+License: GPL-3.0-only
+AuthorName: systemreplacements
+WebSite: https://github.com/systemreplacements/Calculator
+SourceCode: https://github.com/systemreplacements/Calculator
+IssueTracker: https://github.com/systemreplacements/Calculator/issues
+Changelog: https://github.com/systemreplacements/Calculator/tree/main/fastlane/metadata/android/en-US/changelogs
+
+AutoName: Calculator
+
+RepoType: git
+Repo: https://github.com/systemreplacements/Calculator.git
+
+Builds:
+  - versionName: 1.2.0
+    versionCode: 3
+    commit: v1.2.0
+    subdir: app
+    gradle:
+      - fdroid
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.2.0
+CurrentVersionCode: 3
