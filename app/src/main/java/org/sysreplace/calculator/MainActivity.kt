@@ -73,9 +73,9 @@ private fun App() {
     var settings by rememberSaveable { mutableStateOf(false) }
     // The calculator stays composed under the settings screen, so the current sum survives a visit.
     Calculator(history) { settings = true }
-    if (settings) SettingsScreen("Calculator", CHANGELOG, onBack = { settings = false }) {
-        SettingsSection("Calculator") {
-            PrefSwitch("calc_save_history", true, "Keep history", "Remember past calculations after closing the app")
+    if (settings) SettingsScreen("Calculator", CHANGELOG, onBack = { settings = false }, dataSummary = "Deletes your calculation history and settings") {
+        SettingsSection("Calculator", "History, vibration, decimal places") {
+            PrefSwitch("calc_save_history", false, "Keep history", "Remember past calculations after closing the app")
             ActionSetting("Clear history", if (history.isEmpty()) "History is empty" else "${history.size} calculations", enabled = history.isNotEmpty()) {
                 history.clear(); prefs.edit().remove("history").apply()
             }
@@ -122,7 +122,7 @@ private fun Calculator(history: SnapshotStateList<String>, openSettings: () -> U
             "=" -> runCatching { formatResult(Evaluator.eval(expr)) }
                 .onSuccess { r ->
                     history.add("$expr = $r"); while (history.size > 50) history.removeAt(0)
-                    if (SRSettings.bool("calc_save_history", true)) prefs.edit().putString("history", history.joinToString("\n")).apply()
+                    if (SRSettings.bool("calc_save_history", false)) prefs.edit().putString("history", history.joinToString("\n")).apply()
                     else prefs.edit().remove("history").apply()
                     expr = r; justEvaluated = true
                 }
@@ -153,7 +153,7 @@ private fun Calculator(history: SnapshotStateList<String>, openSettings: () -> U
                 items(history) { h ->
                     Text(
                         h, textAlign = TextAlign.End, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp), style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp), style = MaterialTheme.typography.bodyLarge,
                     )
                 }
             }
