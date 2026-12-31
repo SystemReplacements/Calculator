@@ -20,7 +20,8 @@ object Evaluator {
     fun format(v: BigDecimal): String {
         val r = v.round(MathContext(12, RoundingMode.HALF_EVEN)).stripTrailingZeros()
         return if (r.abs() >= BigDecimal("1e12") || (r.signum() != 0 && r.abs() < BigDecimal("1e-9"))) {
-            String.format("%.6e", r.toDouble())
+            // Exact and language-independent ("1.234568E+15"), and the parser reads it back, so the result can be used again.
+            r.round(MathContext(7, RoundingMode.HALF_EVEN)).stripTrailingZeros().toString()
         } else r.toPlainString()
     }
 
@@ -89,6 +90,12 @@ object Evaluator {
             val start = pos
             while (peek().isDigit() || peek() == '.') pos++
             if (start == pos) throw IllegalArgumentException("Number expected")
+            // A big or tiny result shown as "1.5E+12" can be calculated with again.
+            if (peek() == 'E' && pos + 1 < s.length && (s[pos + 1] == '+' || s[pos + 1] == '-' || s[pos + 1].isDigit())) {
+                pos++
+                if (peek() == '+' || peek() == '-') pos++
+                while (peek().isDigit()) pos++
+            }
             return BigDecimal(s.substring(start, pos))
         }
     }
