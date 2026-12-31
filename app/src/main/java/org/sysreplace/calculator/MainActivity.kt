@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -76,7 +76,7 @@ private fun App() {
     if (settings) SettingsScreen("Calculator", CHANGELOG, onBack = { settings = false }, dataSummary = "Deletes your calculation history and settings") {
         SettingsSection("Calculator", "History, vibration, decimal places") {
             PrefSwitch("calc_save_history", false, "Keep history", "Remember past calculations after closing the app")
-            ActionSetting("Clear history", if (history.isEmpty()) "History is empty" else "${history.size} calculations", enabled = history.isNotEmpty()) {
+            ActionSetting("Clear history", if (history.isEmpty()) "History is empty" else if (history.size == 1) "1 calculation" else "${history.size} calculations", enabled = history.isNotEmpty()) {
                 history.clear(); prefs.edit().remove("history").apply()
             }
             PrefSwitch("calc_haptic", false, "Vibrate on key press")
@@ -145,7 +145,11 @@ private fun Calculator(history: SnapshotStateList<String>, openSettings: () -> U
     }
 
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-        Column(Modifier.safeDrawingPadding().padding(12.dp)) {
+        // Keys are 1.3 times as wide as tall, but never taller than fits: in landscape (tablets) the
+        // keypad gets at most about 60 % of the height, so all five rows stay on screen.
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.safeDrawingPadding().padding(12.dp)) {
+        val keyH = minOf((maxWidth - 24.dp) / 4 / 1.3f, (maxHeight * 0.62f - 40.dp) / 5)
+        Column {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 IconButton(onClick = openSettings) { Icon(Icons.Outlined.Settings, "Settings", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
@@ -167,16 +171,17 @@ private fun Calculator(history: SnapshotStateList<String>, openSettings: () -> U
             )
             KEYS.forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { k -> Key(k, Modifier.weight(1f)) { press(k) } }
+                    row.forEach { k -> Key(k, Modifier.weight(1f).height(keyH)) { press(k) } }
                 }
                 androidx.compose.foundation.layout.Spacer(Modifier.padding(4.dp))
             }
+        }
         }
     }
 }
 
 @Composable
-private fun Key(k: String, modifier: Modifier, aspect: Float = 1.3f, onClick: () -> Unit) {
+private fun Key(k: String, modifier: Modifier, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val (bg, fg) = when (k) {
         "=" -> cs.primary to cs.onPrimary
@@ -184,7 +189,7 @@ private fun Key(k: String, modifier: Modifier, aspect: Float = 1.3f, onClick: ()
         in OPS, "( )", "√", "⌫" -> cs.primaryContainer to cs.onPrimaryContainer
         else -> cs.surfaceContainerHigh to cs.onSurface
     }
-    Surface(onClick = onClick, modifier = modifier.aspectRatio(aspect), shape = RoundedCornerShape(16.dp), color = bg, contentColor = fg) {
+    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(16.dp), color = bg, contentColor = fg) {
         Box(contentAlignment = Alignment.Center) { Text(k, fontSize = 24.sp, fontWeight = FontWeight.Medium, color = if (bg == Color.Unspecified) fg else fg) }
     }
 }

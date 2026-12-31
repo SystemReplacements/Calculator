@@ -1,0 +1,2 @@
+1.0.2 · 31 Dec 2026
+• "1 calculation" instead of "1 calculations" in Settings
