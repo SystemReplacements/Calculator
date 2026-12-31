@@ -1,1 +1,1 @@
-Simple calculator with history, made to replace the HyperOS calculator
+A clear calculator with a big keypad and your calculation history
